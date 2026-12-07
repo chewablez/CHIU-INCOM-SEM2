@@ -1,0 +1,134 @@
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.*;
+
+
+public class vibecode {
+
+    // Shared Scanner so we don't have to pass it into every method
+    static Scanner input = new Scanner(System.in);
+
+    // Displays menu options
+    static void showMenu() {
+        System.out.println("\n=== STUDENT GRADE MANAGER ===");
+        System.out.println("1. Add Student");
+        System.out.println("2. View & Compute Stats");
+        System.out.println("3. Update Score");
+        System.out.println("4. Save to File");
+        System.out.println("5. View Saved File");
+        System.out.println("6. Exit");
+        System.out.print("Choose (1-6): ");
+    }
+
+    // Adds a student and score
+    static void addStudent(ArrayList<String> names, ArrayList<Integer> scores) {
+        System.out.print("Student Name: ");
+        names.add(input.nextLine()); // Reads name and adds directly to ArrayList
+
+        System.out.print("Student Score: ");
+        scores.add(input.nextInt()); // Reads score and adds directly to ArrayList
+        input.nextLine(); // Clears the leftover Enter key
+        System.out.println("Added!");
+    }
+
+    // Combines viewing the list and calculating stats into ONE loop
+    static void viewAndCompute(ArrayList<String> names, ArrayList<Integer> scores) {
+        if (names.isEmpty()) {
+            System.out.println("List is empty.");
+            return;
+        }
+
+        int total = 0;
+        int passed = 0;
+
+        System.out.println("\n--- Student Records ---");
+        for (int i = 0; i < names.size(); i++) {
+            int score = scores.get(i);
+            System.out.println((i + 1) + ". " + names.get(i) + " - " + score);
+            
+            total += score;
+            if (score >= 85) {
+                passed++;
+            }
+        }
+
+        double average = (double) total / scores.size();
+        System.out.println("-----------------------");
+        System.out.println("Total: " + total + " | Average: " + average + " | At least 85: " + passed);
+    }
+
+    // Finds a student using indexOf() and updates their score using set()
+    static void updateScore(ArrayList<String> names, ArrayList<Integer> scores) {
+        System.out.print("Enter student name to update: ");
+        String target = input.nextLine();
+
+        // indexOf() returns the position, or -1 if not found (replaces needing both contains() and indexOf())
+        int index = names.indexOf(target); 
+
+        if (index != -1) {
+            System.out.print("New Score: ");
+            scores.set(index, input.nextInt());
+            input.nextLine(); // Clears the leftover Enter key
+            System.out.println("Updated!");
+        } else {
+            System.out.println("Student not found.");
+        }
+    }
+
+    // Appends current ArrayList items to a file, then clears the list
+    static void saveToFile(ArrayList<String> names, ArrayList<Integer> scores) {
+        if (names.isEmpty()) {
+            System.out.println("Nothing to save.");
+            return;
+        }
+
+        try (FileWriter writer = new FileWriter("grades.txt", true)) {
+            for (int i = 0; i < names.size(); i++) {
+                writer.write(names.get(i) + " - " + scores.get(i) + "\n");
+            }
+            names.clear();
+            scores.clear();
+            System.out.println("Saved to grades.txt!");
+        } catch (IOException e) {
+            System.out.println("Error saving file.");
+        }
+    }
+
+    // Reads and prints the saved file character by character
+    static void readFromFile() {
+        System.out.println("\n--- Saved File ---");
+        try (FileReader reader = new FileReader("grades.txt")) {
+            int ch;
+            while ((ch = reader.read()) != -1) {
+                System.out.print((char) ch);
+            }
+        } catch (IOException e) {
+            System.out.println("No saved file found yet.");
+        }
+    }
+
+    public static void main(String[] args) {
+        ArrayList<String> names = new ArrayList<>();
+        ArrayList<Integer> scores = new ArrayList<>();
+        int choice;
+
+        do {
+            showMenu();
+            choice = input.nextInt();
+            input.nextLine(); // Clears the Enter key once right after reading the menu number
+
+            switch (choice) {
+                case 1 -> addStudent(names, scores);
+                case 2 -> viewAndCompute(names, scores);
+                case 3 -> updateScore(names, scores);
+                case 4 -> saveToFile(names, scores);
+                case 5 -> readFromFile();
+                case 6 -> System.out.println("Goodbye!");
+                default -> System.out.println("Invalid choice.");
+            }
+        } while (choice != 6);
+
+        input.close();
+    }
+}
